@@ -199,7 +199,7 @@ class="hero-image">
 <hr class="quote-line">
 
 <p class="next-quote quote-with-attribution">
-"Life can only be understood backwards; but it must be lived forwards.”
+“Life can only be understood backwards; but it must be lived forwards.”
 <span class="quote-attribution">— Kierkegaard</span>
 </p>
 
@@ -226,11 +226,47 @@ id="quote-text">
         </div>
 
     </div>
+
+        <section class="home-art-carousel" aria-labelledby="home-art-carousel-title">
+            <div class="home-art-carousel-heading">
+                <h2 id="home-art-carousel-title">More from the portfolio</h2>
+            </div>
+            <div class="home-art-carousel-controls">
+                <button
+                    class="home-art-carousel-arrow"
+                    type="button"
+                    data-carousel-step="-1"
+                    aria-label="Previous painting">&lsaquo;</button>
+                <div
+                    class="home-art-carousel-track"
+                    id="home-art-carousel-track"
+                    role="region"
+                    aria-label="Portfolio paintings"
+                    tabindex="0"></div>
+                <button
+                    class="home-art-carousel-arrow"
+                    type="button"
+                    data-carousel-step="1"
+                    aria-label="Next painting">&rsaquo;</button>
+            </div>
+            <div class="home-art-carousel-progress-wrap">
+                <input
+                    class="home-art-carousel-progress"
+                    id="home-art-carousel-progress"
+                    type="range"
+                    min="0"
+                    max="19"
+                    step="1"
+                    value="0"
+                    aria-label="Choose a painting">
+            </div>
+        </section>
+
 </div>
 
     <script>
 const quotes = [
-    { text: "Scars are the stories stitched into our skin. Marks of the battles we fought to win.", source: "Martin Hanispak" },
+    { text: "Scars are the stories stitched into our skin. Marks of the battles we fought to win.", attribution: "_" },
     { text: "The greatest enemy of knowledge is not ignorance, it is the illusion of knowledge.", attribution: "Stephen Hawking" },
     { text: "When I write, I feel like an armless, legless man with a crayon in his mouth.", attribution: "Kurt Vonnegut" },
     { text: "Life can only be understood backwards; but it must be lived forwards.", attribution: "Søren Kierkegaard" }
@@ -244,6 +280,206 @@ const allImages = [
     { src: "images/Love.webp", title: "Love" },
 
 ];
+
+const carouselTrack = document.getElementById('home-art-carousel-track');
+const carouselProgress = document.getElementById('home-art-carousel-progress');
+
+if (carouselTrack && carouselProgress) {
+    const carouselImages = [
+        { src: "images/Acrylic on Canvas Reused.webp", title: "Acrylic on Canvas" },
+        { src: "images/Finding your footing when you're in over your head..webp", title: "Finding Your Footing" },
+        { src: "images/Heart.webp", title: "Heart" },
+        { src: "images/The face of Flower.webp", title: "Flower" },
+        { src: "images/We must understand the importance of freedom while we have it..webp", title: "Freedom" },
+        { src: "images/We suffer more in imagination than in reality.webp", title: "Reality" },
+        { src: "images/disguise.webp", title: "Disguise" },
+        { src: "images/Dinosaurus.webp", title: "Dinosaurus" },
+        { src: "images/Factory work must be replaced by AGI.webp", title: "Factory Work" },
+        { src: "images/Fireworks.webp", title: "Fireworks" },
+        { src: "images/Love crowded updated.jpg", title: "Love Crowded" },
+        { src: "images/Love is not about somebody, it is about you being truly pleasant..webp", title: "Pleasant Love" },
+        { src: "images/Mind will play all kinds of games with you. So if you feel like you _lost your head_ than work with your Physical body. Which is the most reliable tool to achieve balance..webp", title: "Mind Games" },
+        { src: "images/Now rolling dust-free and shared with all positive Bitclout community.webp", title: "Bitclout" },
+        { src: "images/Principles .webp", title: "Principles" },
+        { src: "images/bitcoin.webp", title: "Bitcoin" },
+        { src: "images/connect.webp", title: "Connect" },
+        { src: "images/Coctailogy.jpg", title: "Coctailogy" },
+        { src: "images/EARTHLY-2012.jpg", title: "EARTHLY 2012" },
+        { src: "images/flow study.jpg", title: "Flow Study" }
+    ];
+    for (let index = carouselImages.length - 1; index > 0; index--) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [carouselImages[index], carouselImages[randomIndex]] =
+            [carouselImages[randomIndex], carouselImages[index]];
+    }
+
+    const carouselCards = carouselImages.map(artwork => {
+        const card = document.createElement('figure');
+        card.className = 'home-art-carousel-card';
+
+        const image = document.createElement('img');
+        image.src = artwork.src;
+        image.alt = `${artwork.title}, artwork by Martin Hanispak`;
+        image.loading = 'lazy';
+        image.decoding = 'async';
+
+        const caption = document.createElement('figcaption');
+        caption.textContent = artwork.title;
+        card.append(image, caption);
+        carouselTrack.appendChild(card);
+
+        return card;
+    });
+
+    let activeCarouselIndex = 0;
+    let carouselNavigationIndex = 0;
+    let carouselUpdateFrame = 0;
+    let carouselLastWheelAt = Number.NEGATIVE_INFINITY;
+    let carouselScrollSettleTimer = 0;
+    let carouselAnimationFrame = 0;
+
+    function setActiveCarouselIndex(index) {
+        activeCarouselIndex = index;
+        const artwork = carouselImages[index];
+        const progress = index / (carouselImages.length - 1) * 100;
+        carouselProgress.value = String(index);
+        carouselProgress.style.setProperty('--carousel-progress', `${progress}%`);
+        carouselProgress.setAttribute(
+            'aria-valuetext',
+            `Painting ${index + 1} of ${carouselImages.length}: ${artwork.title}`
+        );
+    }
+
+    function getCarouselIndexAtCurrentPosition() {
+        const maxScroll = carouselTrack.scrollWidth - carouselTrack.clientWidth;
+        if (maxScroll - carouselTrack.scrollLeft <= 1) {
+            return carouselCards.length - 1;
+        }
+
+        let closestIndex = 0;
+        let closestDistance = Infinity;
+
+        carouselCards.forEach((card, index) => {
+            const distance = Math.abs(carouselTrack.scrollLeft - card.offsetLeft);
+            if (distance < closestDistance) {
+                closestDistance = distance;
+                closestIndex = index;
+            }
+        });
+
+        return closestIndex;
+    }
+
+    function updateActiveCarouselIndex() {
+        setActiveCarouselIndex(getCarouselIndexAtCurrentPosition());
+    }
+
+    function getCarouselNavigationIndex() {
+        return carouselAnimationFrame
+            ? carouselNavigationIndex
+            : getCarouselIndexAtCurrentPosition();
+    }
+
+    function scrollToCarouselSlide(index, behavior) {
+        const slideIndex = (index + carouselCards.length) % carouselCards.length;
+        carouselNavigationIndex = slideIndex;
+        const card = carouselCards[slideIndex];
+        const target = card.offsetLeft;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (carouselAnimationFrame) {
+            window.cancelAnimationFrame(carouselAnimationFrame);
+            carouselAnimationFrame = 0;
+        }
+
+        if (behavior === 'auto' || reduceMotion) {
+            carouselTrack.classList.remove('is-programmatically-scrolling');
+            carouselTrack.scrollLeft = target;
+            return;
+        }
+
+        const start = carouselTrack.scrollLeft;
+        const distance = target - start;
+        if (Math.abs(distance) < 1) {
+            carouselTrack.classList.remove('is-programmatically-scrolling');
+            return;
+        }
+
+        const startedAt = performance.now();
+        const duration = Math.min(900, 600 + Math.abs(distance) * 0.04);
+        carouselTrack.classList.add('is-programmatically-scrolling');
+
+        function animateScroll(now) {
+            const progress = Math.max(0, Math.min(1, (now - startedAt) / duration));
+            const easedProgress = progress < 0.5
+                ? 4 * progress ** 3
+                : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+            carouselTrack.scrollLeft = start + distance * easedProgress;
+
+            if (progress < 1) {
+                carouselAnimationFrame = window.requestAnimationFrame(animateScroll);
+                return;
+            }
+
+            carouselTrack.scrollLeft = target;
+            carouselTrack.classList.remove('is-programmatically-scrolling');
+            carouselAnimationFrame = 0;
+        }
+
+        carouselAnimationFrame = window.requestAnimationFrame(animateScroll);
+    }
+
+    setActiveCarouselIndex(0);
+    carouselTrack.addEventListener('scroll', () => {
+        if (!carouselUpdateFrame) {
+            carouselUpdateFrame = window.requestAnimationFrame(() => {
+                carouselUpdateFrame = 0;
+                updateActiveCarouselIndex();
+            });
+        }
+        window.clearTimeout(carouselScrollSettleTimer);
+        carouselScrollSettleTimer = window.setTimeout(() => {
+            updateActiveCarouselIndex();
+            carouselNavigationIndex = activeCarouselIndex;
+        }, 160);
+    }, { passive: true });
+
+    carouselTrack.addEventListener('wheel', event => {
+        if (!(event.target instanceof Element)
+            || !event.target.closest('.home-art-carousel-card')) return;
+
+        const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY)
+            ? event.deltaX
+            : event.deltaY;
+        const maxScroll = carouselTrack.scrollWidth - carouselTrack.clientWidth;
+        const canScroll = delta < 0
+            ? carouselTrack.scrollLeft > 2
+            : carouselTrack.scrollLeft < maxScroll - 2;
+        if (!delta || !canScroll) return;
+        event.preventDefault();
+        const now = performance.now();
+        if (now - carouselLastWheelAt < 750) return;
+        carouselLastWheelAt = now;
+        scrollToCarouselSlide(getCarouselNavigationIndex() + Math.sign(delta));
+    }, { passive: false });
+
+    carouselProgress.addEventListener('input', event => {
+        const index = Number(event.currentTarget.value);
+        setActiveCarouselIndex(index);
+        scrollToCarouselSlide(index, 'auto');
+    });
+
+    document.querySelectorAll('.home-art-carousel-arrow').forEach(button => {
+        button.addEventListener('click', () => {
+            const step = Number(button.dataset.carouselStep);
+            scrollToCarouselSlide(getCarouselNavigationIndex() + step);
+        });
+    });
+
+    window.addEventListener('resize', () => {
+        scrollToCarouselSlide(carouselNavigationIndex, 'auto');
+    });
+}
 
 let current = 0;
 const slideshowImages = [...document.querySelectorAll('.slideshow-layer')];
@@ -268,12 +504,13 @@ function showQuote(index = current) {
     quoteText.classList.toggle('quote-with-attribution', Boolean(q.attribution));
     quoteText.replaceChildren();
     const quoteBody = document.createElement('span');
+    quoteBody.className = 'quote-body';
     quoteBody.textContent = '“' + q.text + '”';
     quoteText.appendChild(quoteBody);
     if (q.attribution) {
         const attribution = document.createElement('span');
         attribution.className = 'quote-attribution';
-        attribution.textContent = '— ' + q.attribution;
+        attribution.textContent = q.attribution === '_' ? '_' : '— ' + q.attribution;
         quoteText.appendChild(attribution);
     }
     document.querySelector('.slide').classList.toggle('tight-mobile-gap', Boolean(img.tightMobileGap));
