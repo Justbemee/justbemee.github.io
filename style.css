@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400;1,6..96,500&family=Cormorant+Garamond:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
 
 :root {
     --bg: #d6e5f7;
@@ -218,8 +218,9 @@ nav {
     max-width:1800px;
     margin:0 auto;
     padding:10px 20px 20px;
-    gap:24px;
+    gap:0;
     align-items:flex-start;
+    transform: translateX(-8px);
 }
 
 .home-left {
@@ -229,12 +230,14 @@ nav {
     top: 24px;
     align-self: flex-start;
     max-height: calc(100vh - 24px);
+    transform: translateX(-20px);
 }
 
 .home-right {
     flex: 1 1 0;
     min-width: 0;
     width: 100%;
+    margin-left: -8px;
     height: calc(100vh - 120px);
     overflow-y: auto;
     overflow-x: hidden;
@@ -309,9 +312,9 @@ translateX(10px);
 
 .item img{
 
-width:120px;
+width:96px;
 
-height:120px;
+height:96px;
 
 object-fit:cover;
 
@@ -327,12 +330,12 @@ transition: width .55s, height .55s, transform .55s, opacity .18s ease;
 
 .item:hover img{
 
-width:180px;
+width:144px;
 
-height:180px;
+height:144px;
 
 transform:
-translateX(40px);
+translateX(32px);
 
 }
 
@@ -748,6 +751,11 @@ footer a img {
     body.home-page .item:hover img {
         width: 82px;
         height: 82px;
+        transform: none;
+    }
+
+    body.home-page .item:hover img {
+        transform: translateX(10px);
     }
 
     body.home-page .home-feature-stage {
@@ -1279,10 +1287,12 @@ opacity:.18;
         width: 100%;
         flex: 0 0 auto;
         max-height: none;
+        transform: none;
     }
 
     body.home-page .home-right {
         width: 100%;
+        margin-left: 0;
         height: auto;
         overflow: visible;
     }
@@ -1416,5 +1426,60 @@ opacity:.18;
         transition: none;
         transform: none;
         filter: none;
+    }
+}
+
+.home-title.home-title-text {
+    width: 300px;
+    height: 96px;
+    margin: 0 0 16px -4px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.14em;
+    font-family: 'Bodoni Moda', 'Cormorant Garamond', serif;
+    font-size: 2.8rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    color: var(--text);
+}
+
+.home-title-text .home-title-martins {
+    white-space: nowrap;
+    font-weight: 400;
+}
+
+.home-title-text .home-title-way {
+    display: inline-block;
+    color: #6f93b1;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    background:
+        linear-gradient(
+            112deg,
+            #314c66 0%,
+            #7397b6 18%,
+            #d7e5ef 34%,
+            #668baa 50%,
+            #a9c1d3 68%,
+            #355a78 82%,
+            #96b4c9 100%
+        );
+    background-size: 100% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 1px rgba(20, 55, 82, 0.16));
+}
+
+@media (max-width: 768px) {
+    .home-title.home-title-text {
+        width: 100%;
+        height: auto;
+        min-height: 72px;
+        margin-bottom: 12px;
+        font-size: clamp(2.25rem, 10vw, 3rem);
     }
 }
