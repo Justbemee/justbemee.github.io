@@ -227,10 +227,7 @@ id="quote-text">
 
     </div>
 
-        <section class="home-art-carousel" aria-labelledby="home-art-carousel-title">
-            <div class="home-art-carousel-heading">
-                <h2 id="home-art-carousel-title">More from the portfolio</h2>
-            </div>
+        <section class="home-art-carousel" aria-label="More paintings from the portfolio">
             <div class="home-art-carousel-controls">
                 <button
                     class="home-art-carousel-arrow"
@@ -248,17 +245,6 @@ id="quote-text">
                     type="button"
                     data-carousel-step="1"
                     aria-label="Next painting">&rsaquo;</button>
-            </div>
-            <div class="home-art-carousel-progress-wrap">
-                <input
-                    class="home-art-carousel-progress"
-                    id="home-art-carousel-progress"
-                    type="range"
-                    min="0"
-                    max="19"
-                    step="1"
-                    value="0"
-                    aria-label="Choose a painting">
             </div>
         </section>
 
@@ -282,9 +268,13 @@ const allImages = [
 ];
 
 const carouselTrack = document.getElementById('home-art-carousel-track');
-const carouselProgress = document.getElementById('home-art-carousel-progress');
+let carouselCards = [];
+let carouselNavigationIndex = 0;
+let carouselAnimationFrame = 0;
+let carouselFreeScrollTimer = 0;
+let nudgeCarousel = () => false;
 
-if (carouselTrack && carouselProgress) {
+if (carouselTrack) {
     const carouselImages = [
         { src: "images/Acrylic on Canvas Reused.webp", title: "Acrylic on Canvas" },
         { src: "images/Finding your footing when you're in over your head..webp", title: "Finding Your Footing" },
@@ -313,7 +303,7 @@ if (carouselTrack && carouselProgress) {
             [carouselImages[randomIndex], carouselImages[index]];
     }
 
-    const carouselCards = carouselImages.map(artwork => {
+    carouselCards = carouselImages.map(artwork => {
         const card = document.createElement('figure');
         card.className = 'home-art-carousel-card';
 
@@ -330,25 +320,6 @@ if (carouselTrack && carouselProgress) {
 
         return card;
     });
-
-    let activeCarouselIndex = 0;
-    let carouselNavigationIndex = 0;
-    let carouselUpdateFrame = 0;
-    let carouselLastWheelAt = Number.NEGATIVE_INFINITY;
-    let carouselScrollSettleTimer = 0;
-    let carouselAnimationFrame = 0;
-
-    function setActiveCarouselIndex(index) {
-        activeCarouselIndex = index;
-        const artwork = carouselImages[index];
-        const progress = index / (carouselImages.length - 1) * 100;
-        carouselProgress.value = String(index);
-        carouselProgress.style.setProperty('--carousel-progress', `${progress}%`);
-        carouselProgress.setAttribute(
-            'aria-valuetext',
-            `Painting ${index + 1} of ${carouselImages.length}: ${artwork.title}`
-        );
-    }
 
     function getCarouselIndexAtCurrentPosition() {
         const maxScroll = carouselTrack.scrollWidth - carouselTrack.clientWidth;
@@ -368,10 +339,6 @@ if (carouselTrack && carouselProgress) {
         });
 
         return closestIndex;
-    }
-
-    function updateActiveCarouselIndex() {
-        setActiveCarouselIndex(getCarouselIndexAtCurrentPosition());
     }
 
     function getCarouselNavigationIndex() {
@@ -406,7 +373,7 @@ if (carouselTrack && carouselProgress) {
         }
 
         const startedAt = performance.now();
-        const duration = Math.min(900, 600 + Math.abs(distance) * 0.04);
+        const duration = Math.min(900, 520 + Math.abs(distance) * 0.04);
         carouselTrack.classList.add('is-programmatically-scrolling');
 
         function animateScroll(now) {
@@ -429,45 +396,19 @@ if (carouselTrack && carouselProgress) {
         carouselAnimationFrame = window.requestAnimationFrame(animateScroll);
     }
 
-    setActiveCarouselIndex(0);
-    carouselTrack.addEventListener('scroll', () => {
-        if (!carouselUpdateFrame) {
-            carouselUpdateFrame = window.requestAnimationFrame(() => {
-                carouselUpdateFrame = 0;
-                updateActiveCarouselIndex();
-            });
-        }
-        window.clearTimeout(carouselScrollSettleTimer);
-        carouselScrollSettleTimer = window.setTimeout(() => {
-            updateActiveCarouselIndex();
-            carouselNavigationIndex = activeCarouselIndex;
-        }, 160);
-    }, { passive: true });
-
-    carouselTrack.addEventListener('wheel', event => {
-        if (!(event.target instanceof Element)
-            || !event.target.closest('.home-art-carousel-card')) return;
-
-        const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY)
-            ? event.deltaX
-            : event.deltaY;
+    nudgeCarousel = function nudgeCarousel(delta) {
         const maxScroll = carouselTrack.scrollWidth - carouselTrack.clientWidth;
-        const canScroll = delta < 0
-            ? carouselTrack.scrollLeft > 2
-            : carouselTrack.scrollLeft < maxScroll - 2;
-        if (!delta || !canScroll) return;
-        event.preventDefault();
-        const now = performance.now();
-        if (now - carouselLastWheelAt < 750) return;
-        carouselLastWheelAt = now;
-        scrollToCarouselSlide(getCarouselNavigationIndex() + Math.sign(delta));
-    }, { passive: false });
-
-    carouselProgress.addEventListener('input', event => {
-        const index = Number(event.currentTarget.value);
-        setActiveCarouselIndex(index);
-        scrollToCarouselSlide(index, 'auto');
-    });
+        const next = Math.max(0, Math.min(maxScroll, carouselTrack.scrollLeft + delta));
+        if (next === carouselTrack.scrollLeft) return false;
+        carouselTrack.classList.add('is-free-scrolling');
+        carouselTrack.scrollLeft = next;
+        window.clearTimeout(carouselFreeScrollTimer);
+        carouselFreeScrollTimer = window.setTimeout(() => {
+            carouselTrack.classList.remove('is-free-scrolling');
+            carouselNavigationIndex = getCarouselIndexAtCurrentPosition();
+        }, 140);
+        return true;
+    };
 
     document.querySelectorAll('.home-art-carousel-arrow').forEach(button => {
         button.addEventListener('click', () => {
@@ -476,7 +417,16 @@ if (carouselTrack && carouselProgress) {
         });
     });
 
+    carouselTrack.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        event.preventDefault();
+        scrollToCarouselSlide(
+            getCarouselNavigationIndex() + (event.key === 'ArrowRight' ? 1 : -1)
+        );
+    });
+
     window.addEventListener('resize', () => {
+        if (!carouselCards.length) return;
         scrollToCarouselSlide(carouselNavigationIndex, 'auto');
     });
 }
@@ -616,25 +566,70 @@ const left = document.querySelector('.home-left');
 const thumbnails = left ? [...left.querySelectorAll('.item img')] : [];
 let thumbnailFadeUpdateScheduled = false;
 
+function isHomeMobile() {
+    return window.matchMedia('(max-width: 700px)').matches;
+}
+
+function getVerticalScrollState() {
+    const mobile = isHomeMobile();
+    const scrollHeight = mobile
+        ? document.documentElement.scrollHeight
+        : right.scrollHeight;
+    const viewportHeight = mobile ? window.innerHeight : right.clientHeight;
+    const scrollPosition = mobile ? window.scrollY : right.scrollTop;
+    const maxScroll = Math.max(0, scrollHeight - viewportHeight);
+    const progress = maxScroll > 0
+        ? Math.min(1, Math.max(0, scrollPosition / maxScroll))
+        : 0;
+    return {
+        progress,
+        atBottom: maxScroll - scrollPosition <= 1,
+        atTop: scrollPosition <= 1
+    };
+}
+
+function updateCarouselFade() {
+    if (!carouselTrack || carouselCards.length === 0) return;
+
+    const trackRect = carouselTrack.getBoundingClientRect();
+    const fadeZone = Math.max(64, Math.min(220, trackRect.width * 0.28));
+
+    carouselCards.forEach(card => {
+        const rect = card.getBoundingClientRect();
+        const leavingLeft = trackRect.left - rect.left;
+        const leavingRight = rect.right - trackRect.right;
+        let opacity = 1;
+        let scale = 1;
+
+        if (rect.right <= trackRect.left + 8 || rect.left >= trackRect.right - 8) {
+            opacity = 0.55;
+            scale = 0.96;
+        } else if (leavingLeft > 0) {
+            const amount = Math.min(1, leavingLeft / fadeZone);
+            opacity = 1 - amount * 0.38;
+            scale = 1 - amount * 0.04;
+        } else if (leavingRight > 0) {
+            const amount = Math.min(1, leavingRight / fadeZone);
+            opacity = 1 - amount * 0.18;
+        }
+
+        card.style.setProperty('--card-opacity', String(opacity));
+        card.style.setProperty('--card-scale', String(scale));
+    });
+}
+
 function updateThumbnailFade() {
     thumbnailFadeUpdateScheduled = false;
     if (!left || !right || thumbnails.length === 0) return;
 
-    const isMobile = window.matchMedia('(max-width: 700px)').matches;
-    const scrollHeight = isMobile
-        ? document.documentElement.scrollHeight
-        : right.scrollHeight;
-    const viewportHeight = isMobile ? window.innerHeight : right.clientHeight;
-    const scrollPosition = isMobile ? window.scrollY : right.scrollTop;
-    const maxScroll = scrollHeight - viewportHeight;
-    const progress = maxScroll > 0
-        ? Math.min(1, Math.max(0, scrollPosition / maxScroll))
-        : 0;
+    const { progress } = getVerticalScrollState();
 
     thumbnails.forEach((thumbnail, index) => {
         const thumbnailProgress = Math.min(1, Math.max(0, progress * thumbnails.length - index));
-        thumbnail.style.setProperty('--thumbnail-opacity', String(1 - thumbnailProgress * 0.65));
+        thumbnail.style.setProperty('--thumbnail-opacity', String(1 - thumbnailProgress * 0.88));
     });
+
+    updateCarouselFade();
 }
 
 function scheduleThumbnailFadeUpdate() {
@@ -643,9 +638,48 @@ function scheduleThumbnailFadeUpdate() {
     window.requestAnimationFrame(updateThumbnailFade);
 }
 
+function continueScrollIntoPaintings(event) {
+    if (!carouselTrack || !right || carouselCards.length === 0) return false;
+    if (isHomeMobile()) return false;
+
+    const mostlyVertical = Math.abs(event.deltaY) >= Math.abs(event.deltaX);
+    const delta = mostlyVertical ? event.deltaY : event.deltaX;
+    if (!delta) return false;
+
+    const { atBottom } = getVerticalScrollState();
+    const onTrack = event.currentTarget === carouselTrack;
+
+    if (!atBottom) {
+        if (onTrack && mostlyVertical) {
+            event.preventDefault();
+            right.scrollTop += event.deltaY;
+            scheduleThumbnailFadeUpdate();
+            return true;
+        }
+        return false;
+    }
+
+    const maxHorizontal = carouselTrack.scrollWidth - carouselTrack.clientWidth;
+    const atStart = carouselTrack.scrollLeft <= 1;
+    const atEnd = carouselTrack.scrollLeft >= maxHorizontal - 1;
+
+    if (delta > 0 && atEnd) return false;
+    if (delta < 0 && atStart) return false;
+
+    event.preventDefault();
+    nudgeCarousel(delta);
+    scheduleThumbnailFadeUpdate();
+    return true;
+}
+
 window.addEventListener('scroll', scheduleThumbnailFadeUpdate, { passive: true });
 window.addEventListener('resize', scheduleThumbnailFadeUpdate);
 right.addEventListener('scroll', scheduleThumbnailFadeUpdate, { passive: true });
+if (carouselTrack) {
+    carouselTrack.addEventListener('scroll', scheduleThumbnailFadeUpdate, { passive: true });
+    carouselTrack.addEventListener('wheel', continueScrollIntoPaintings, { passive: false });
+}
+right.addEventListener('wheel', continueScrollIntoPaintings, { passive: false });
 updateThumbnailFade();
 
 </script>
