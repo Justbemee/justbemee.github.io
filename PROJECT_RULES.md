@@ -63,8 +63,10 @@ Folder structure
 - Keep painting edge and spacing changes scoped to the homepage unless a broader change is explicitly requested.
 
 ### 8. Portfolio layout and thumbnails
-- Keep three gallery columns on wide desktop, two below 1100px, and one below 600px. Use the shared `.portfolio-container` and `.gallery` rules for both Portfolio and All Paintings.
-- Gallery thumbnails use a consistent 4:3 display frame with `object-fit: cover`, rounded corners, and native lazy loading. Preserve the existing lightbox behavior and original-image `data-src` values.
+- Use three gallery columns on wide desktop, two below 1100px, and one below 600px. Group NFT cards by canvas aspect ratio (portrait, square, landscape) while preserving order within each group.
+- Other gallery thumbnails use a consistent 4:3 display frame with `object-fit: cover`; NFT cards use small generated thumbnails and preserve the original image in `data-src`. NFT lightboxes are opt-in with `data-lightbox="true"` for selected works. Preserve native lazy loading and existing lightbox behavior for other collections.
+- NFT image frames may use a subtle theme-aware contrast from the page background; keep the details panel unchanged, use restrained image hover movement, and honor reduced-motion preferences.
+- NFT Likes and comments are stored in the visitor's browser only; they are not shared across visitors or devices unless a backend is added.
 - GitHub Pages remains branch-published. Do not add a GitHub Actions deployment workflow or change the Pages publishing source unless explicitly requested.
 - When adding or replacing a painting, keep the full-size original in `images/`, update its gallery card in `all-paintings.html` and any corresponding entry in `gallery.html`, then run `python3 scripts/generate_thumbnails.py` from the repository root.
 - The generator uses ImageMagick to create a WebP thumbnail no larger than 720px on its longest edge, retrying smaller/lower-quality output when needed. It keeps a generated copy only when it is smaller than the original, updates gallery-card `src` paths, and leaves original `data-src` paths unchanged.

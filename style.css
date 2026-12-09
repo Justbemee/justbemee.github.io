@@ -231,7 +231,6 @@ nav {
     align-self: flex-start;
     max-height: calc(100vh - 24px);
     transform: translateX(-20px);
-    z-index: 4;
 }
 
 @media (min-width: 701px) and (max-width: 1824px) {
@@ -748,11 +747,6 @@ footer a img {
     body.home-page .home-left {
         flex-basis: 220px;
         width: 220px;
-    }
-
-    body.home-page .home-title.home-title-text {
-        width: 220px;
-        font-size: 2.35rem;
     }
 
     body.home-page .item {
@@ -1473,9 +1467,6 @@ opacity:.18;
     align-items: center;
     justify-content: flex-start;
     gap: 0.14em;
-    position: relative;
-    z-index: 5;
-    overflow: visible;
     font-family: 'Bodoni Moda', 'Cormorant Garamond', serif;
     font-size: 2.8rem;
     font-weight: 400;

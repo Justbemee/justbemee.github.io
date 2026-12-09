@@ -11,6 +11,231 @@
             scroll-behavior: smooth;
             scroll-padding-top: 140px;
         }
+
+        .nft-gallery {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 28px;
+            align-items: stretch;
+        }
+
+        .nft-card {
+            display: flex;
+            min-width: 0;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--field-border);
+            border-radius: 18px;
+            background: var(--field-bg);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .nft-card .nft-media {
+            display: block;
+            flex: 0 0 auto;
+            aspect-ratio: 4 / 3;
+            overflow: hidden;
+            border-radius: 0;
+            box-shadow: none;
+            background: color-mix(in srgb, var(--bg) 94%, #000 6%);
+            transform: none;
+            z-index: auto;
+            cursor: default;
+        }
+
+        .nft-card .nft-media img {
+            width: 100%;
+            height: 100%;
+            aspect-ratio: auto;
+            object-fit: contain;
+            border-radius: 0;
+            box-shadow: none;
+            transform: scale(1);
+            transition: transform 220ms ease;
+        }
+
+        .nft-card .nft-info {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            gap: 12px;
+            padding: 18px;
+        }
+
+        .nft-card-title {
+            margin: 0;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.55rem;
+            font-weight: 500;
+            line-height: 1.15;
+            color: var(--text);
+        }
+
+        .nft-description {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.98rem;
+            font-style: italic;
+            line-height: 1.55;
+        }
+
+        .nft-description[hidden] {
+            display: none;
+        }
+
+        .nft-meta {
+            display: grid;
+            grid-template-columns: 4.5rem minmax(0, 1fr);
+            gap: 6px 12px;
+            margin: 2px 0 0;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .nft-meta dt {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .nft-meta dd {
+            margin: 0;
+            color: var(--text);
+        }
+
+        .nft-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 18px;
+            padding-top: 4px;
+        }
+
+        .nft-action {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--text);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.05rem;
+            font-weight: 500;
+            line-height: 1.2;
+            cursor: pointer;
+        }
+
+        .nft-action:hover {
+            opacity: 0.76;
+            text-decoration: underline;
+        }
+
+        .nft-action[aria-pressed="true"] {
+            font-weight: 600;
+            text-decoration: underline;
+        }
+
+        .nft-action:focus-visible {
+            outline: 2px solid var(--focus-ring);
+            outline-offset: 3px;
+            border-radius: 2px;
+        }
+
+        .nft-comments {
+            display: grid;
+            gap: 10px;
+            border-top: 1px solid var(--field-border);
+            padding-top: 12px;
+        }
+
+        .nft-comments[hidden] {
+            display: none;
+        }
+
+        .nft-comment-note,
+        .nft-comment-list {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .nft-comment-list {
+            display: grid;
+            gap: 6px;
+            padding-left: 20px;
+            color: var(--text);
+            overflow-wrap: anywhere;
+        }
+
+        .nft-comment-label {
+            display: grid;
+            gap: 6px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .nft-comment-input {
+            width: 100%;
+            min-height: 72px;
+            padding: 8px 10px;
+            border: 1px solid var(--field-border);
+            border-radius: 8px;
+            background: var(--field-bg);
+            color: var(--text);
+            font: inherit;
+            resize: vertical;
+        }
+
+        .nft-comment-input:focus-visible {
+            outline: 2px solid var(--focus-ring);
+            outline-offset: 2px;
+        }
+
+        .nft-comment-submit {
+            justify-self: start;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--text);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.05rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .nft-comment-submit:hover {
+            opacity: 0.76;
+            text-decoration: underline;
+        }
+
+        .nft-status {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .nft-card .nft-media:hover img {
+                transform: translateY(-2px) scale(1.02);
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .nft-gallery {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .nft-gallery {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .nft-card .nft-media img {
+                transition: none;
+                transform: none;
+            }
+        }
     </style>
 </head>
 
@@ -66,7 +291,7 @@
         Unique tokenized works and digital editions exploring abstraction through blockchain.
     </p>
 
-    <div class="gallery">
+    <div class="gallery nft-gallery">
         <a href="#" class="gallery-item" data-src="images/Acrylic on Canvas Reused.webp" data-title="Acrylic on Canvas" data-full-title="Acrylic on Canvas Reused" data-medium="Acrylic on Canvas" data-size="100×100 cm" data-availability="Available"><img loading="lazy" src="images/thumbnails/Acrylic on Canvas Reused.webp.webp" alt="Acrylic on Canvas Reused" decoding="async"></a>
         <a href="#" class="gallery-item" data-src="images/Finding your footing when you're in over your head..webp" data-title="Finding Your Footing" data-full-title="Finding your footing when you're in over your head." data-medium="Acrylic on Canvas" data-size="100×100 cm" data-availability="Available"><img loading="lazy" src="images/thumbnails/Finding your footing when you&#x27;re in over your head..webp.webp" alt="Finding your footing when you're in over your head." decoding="async"></a>
         <a href="#" class="gallery-item" data-src="images/Heart.webp" data-title="Heart" data-full-title="Heart" data-medium="Acrylic on Canvas" data-size="100×100 cm" data-availability="Available"><img loading="lazy" src="images/thumbnails/Heart.webp.webp" alt="Heart" decoding="async"></a>
@@ -172,8 +397,202 @@
 
 <!-- LIGHTBOX SCRIPT -->
 <script>
+const nftGallery = document.querySelector('.nft-gallery');
+
+function getNftStorageKey(type, item) {
+    return `martins-way:nft:${type}:${encodeURIComponent(item.dataset.src)}`;
+}
+
+function showNftStatus(card, message, error) {
+    const status = card.querySelector('.nft-status');
+    status.textContent = message;
+    status.hidden = false;
+    if (error) console.error(message, error);
+}
+
+function getNftVote(item) {
+    const vote = localStorage.getItem(getNftStorageKey('vote', item));
+    if (vote !== null && vote !== 'like' && vote !== 'dislike') {
+        throw new Error('The saved NFT reaction is not valid.');
+    }
+    return vote;
+}
+
+function getNftComments(item) {
+    const savedComments = localStorage.getItem(getNftStorageKey('comments', item));
+    if (savedComments === null) return [];
+
+    const comments = JSON.parse(savedComments);
+    if (!Array.isArray(comments) || comments.some(comment => typeof comment !== 'string')) {
+        throw new Error('The saved NFT comments are not valid.');
+    }
+    return comments;
+}
+
+function renderNftComments(card, comments) {
+    const list = card.querySelector('.nft-comment-list');
+    list.replaceChildren();
+    comments.forEach(comment => {
+        const entry = document.createElement('li');
+        entry.textContent = comment;
+        list.append(entry);
+    });
+}
+
+function updateNftVoteButtons(card, vote) {
+    card.querySelectorAll('[data-nft-vote]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.nftVote === vote));
+    });
+}
+
+function updateNftCard(item) {
+    const card = item.closest('.nft-card');
+    if (!card) return;
+
+    const title = item.dataset.title || '';
+    const description = item.dataset.fullTitle || '';
+    card.querySelector('.nft-card-title').textContent = title;
+    const descriptionElement = card.querySelector('.nft-description');
+    descriptionElement.textContent = description;
+    descriptionElement.hidden = !description || description === title;
+    card.querySelector('.nft-medium').textContent = item.dataset.medium || 'Acrylic on Canvas';
+    card.querySelector('.nft-size').textContent = item.dataset.size || '';
+    const commentPanel = card.querySelector('.nft-comments');
+    commentPanel.setAttribute('aria-label', `Comments for ${title}`);
+    commentPanel.querySelector('.nft-comment-input').setAttribute('aria-label', `Write a comment about ${title}`);
+}
+
+function getNftShapeOrder(card) {
+    const size = card.querySelector('.nft-size').textContent;
+    const match = size.match(/(\d+(?:\.\d+)?)\s*[×x]\s*(\d+(?:\.\d+)?)/i);
+    if (!match) return 1;
+
+    const aspectRatio = Number(match[1]) / Number(match[2]);
+    if (aspectRatio < 0.92) return 0;
+    if (aspectRatio > 1.08) return 2;
+    return 1;
+}
+
+function sortNftCardsByShape() {
+    const cards = [...nftGallery.querySelectorAll('.nft-card')];
+    cards
+        .map((card, index) => ({ card, index, shape: getNftShapeOrder(card) }))
+        .sort((first, second) => first.shape - second.shape || first.index - second.index)
+        .forEach(({ card }) => nftGallery.append(card));
+}
+
+if (nftGallery) {
+    nftGallery.querySelectorAll(':scope > .gallery-item').forEach((item, index) => {
+        const card = document.createElement('article');
+        card.className = 'nft-card';
+        item.classList.add('nft-media');
+        item.removeAttribute('href');
+        nftGallery.insertBefore(card, item);
+        card.append(item);
+
+        const info = document.createElement('div');
+        info.className = 'nft-info';
+        const commentPanelId = `nft-comments-${index + 1}`;
+        info.innerHTML = `
+            <h3 class="nft-card-title"></h3>
+            <p class="nft-description"></p>
+            <dl class="nft-meta">
+                <dt>Medium</dt><dd class="nft-medium"></dd>
+                <dt>Size</dt><dd class="nft-size"></dd>
+            </dl>
+            <div class="nft-actions">
+                <button class="nft-action" type="button" data-nft-vote="like" aria-pressed="false">Like</button>
+                <button class="nft-action" type="button" data-nft-vote="dislike" aria-pressed="false">Dislike</button>
+                <button class="nft-action" type="button" data-nft-comments-toggle aria-expanded="false" aria-controls="${commentPanelId}">Comment</button>
+                <button class="nft-action" type="button" data-nft-buy>Own this piece</button>
+            </div>
+            <p class="nft-status" aria-live="polite" hidden></p>
+            <section class="nft-comments" id="${commentPanelId}" aria-label="Comments" hidden>
+                <p class="nft-comment-note">Comments are saved only in this browser.</p>
+                <ol class="nft-comment-list" aria-live="polite"></ol>
+                <form class="nft-comment-form">
+                    <label class="nft-comment-label">
+                        Add a comment
+                        <textarea class="nft-comment-input" maxlength="500" required></textarea>
+                    </label>
+                    <button class="nft-comment-submit" type="submit">Post comment</button>
+                </form>
+            </section>
+        `;
+        card.append(info);
+
+        card.querySelectorAll('[data-nft-vote]').forEach(button => {
+            button.addEventListener('click', () => {
+                try {
+                    const currentVote = getNftVote(item);
+                    const nextVote = currentVote === button.dataset.nftVote ? null : button.dataset.nftVote;
+                    const key = getNftStorageKey('vote', item);
+                    if (nextVote) localStorage.setItem(key, nextVote);
+                    else localStorage.removeItem(key);
+                    updateNftVoteButtons(card, nextVote);
+                    showNftStatus(card, nextVote ? `${button.textContent} saved in this browser.` : 'Your reaction was removed.');
+                } catch (error) {
+                    showNftStatus(card, 'Could not save your reaction in this browser.', error);
+                }
+            });
+        });
+
+        const commentsButton = card.querySelector('[data-nft-comments-toggle]');
+        const commentsPanel = card.querySelector('.nft-comments');
+        commentsButton.addEventListener('click', () => {
+            const isOpening = commentsPanel.hidden;
+            commentsPanel.hidden = !isOpening;
+            commentsButton.setAttribute('aria-expanded', String(isOpening));
+            if (!isOpening) return;
+
+            try {
+                renderNftComments(card, getNftComments(item));
+            } catch (error) {
+                showNftStatus(card, 'Could not load saved comments from this browser.', error);
+            }
+        });
+
+        card.querySelector('.nft-comment-form').addEventListener('submit', event => {
+            event.preventDefault();
+            const input = card.querySelector('.nft-comment-input');
+            const comment = input.value.trim();
+            if (!comment) {
+                input.focus();
+                return;
+            }
+
+            try {
+                const comments = getNftComments(item);
+                comments.push(comment);
+                localStorage.setItem(getNftStorageKey('comments', item), JSON.stringify(comments));
+                renderNftComments(card, comments);
+                input.value = '';
+                showNftStatus(card, 'Comment saved in this browser.');
+            } catch (error) {
+                showNftStatus(card, 'Could not save your comment in this browser.', error);
+            }
+        });
+
+        card.querySelector('[data-nft-buy]').addEventListener('click', () => {
+            showNftStatus(card, 'A purchase link will be added when one is available.');
+        });
+
+        try {
+            updateNftVoteButtons(card, getNftVote(item));
+        } catch (error) {
+            showNftStatus(card, 'Could not load your saved reaction from this browser.', error);
+        }
+
+        updateNftCard(item);
+    });
+}
+
 document.querySelectorAll('.gallery-item').forEach(item => {
     item.addEventListener('click', function(e) {
+        if (this.closest('.nft-card') && this.dataset.lightbox !== 'true') {
+            e.preventDefault();
+            return;
+        }
         e.preventDefault();
 
         const src = this.getAttribute('data-src');
@@ -181,7 +600,7 @@ document.querySelectorAll('.gallery-item').forEach(item => {
         const fullTitle = this.getAttribute('data-full-title') || '';
         const medium = this.getAttribute('data-medium') || 'Acrylic on Canvas';
         const size = this.getAttribute('data-size') || '100×100 cm';
-        const availability = this.getAttribute('data-availability');
+        const availability = this.closest('.nft-card') ? '' : this.getAttribute('data-availability');
         const filename = src.split('/').pop().replace('.webp', '');
         const cleanName = filename.replace(/[-._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
 
@@ -195,7 +614,10 @@ document.querySelectorAll('.gallery-item').forEach(item => {
 });
 
 fetch('all-paintings.html')
-    .then(response => response.text())
+    .then(response => {
+        if (!response.ok) throw new Error(`Artwork details request failed with status ${response.status}.`);
+        return response.text();
+    })
     .then(html => {
         const source = new DOMParser().parseFromString(html, 'text/html');
         const sourceItems = new Map(
@@ -215,13 +637,22 @@ fetch('all-paintings.html')
             const sourcePath = sourceItem.dataset.src;
             item.dataset.src = sourcePath;
             const image = item.querySelector('img');
+            const sourceImage = sourceItem.querySelector('img');
             if (image) {
-                image.src = sourcePath;
-                image.alt = sourceItem.querySelector('img')?.alt || sourceItem.dataset.title || '';
+                const thumbnailPath = sourceImage?.getAttribute('src');
+                image.src = item.closest('.nft-card') && thumbnailPath ? thumbnailPath : sourcePath;
+                image.alt = sourceImage?.alt || sourceItem.dataset.title || '';
             }
+            updateNftCard(item);
         });
+        sortNftCardsByShape();
     })
-    .catch(() => {});
+    .catch(error => {
+        console.error('Unable to load canonical painting details.', error);
+        nftGallery?.querySelectorAll('.nft-card').forEach(card => {
+            showNftStatus(card, 'Artwork details could not be updated. Please reload the page.', error);
+        });
+    });
 </script>
 
 </body>

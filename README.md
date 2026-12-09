@@ -11,14 +11,16 @@ A calm, image-led portfolio that presents Martin Hanispak's paintings clearly, w
 - Detailed development and maintenance rules are in [PROJECT_RULES.md](./PROJECT_RULES.md).
 - The homepage currently uses a responsive HTML/CSS “Martin's Way” title.
 - The Rive title is paused while the watermark is being investigated. Its exported assets are retained under `assets/` but are not loaded by the homepage.
-- No comments or likes backend is connected yet.
+- The NFT section is a three-column card-layout experiment for a future portfolio-wide redesign.
+- NFT likes and comments currently save only in the visitor's browser; no shared backend is connected yet.
+- Keep the current “Own this piece” action in place for now; revisit its destination later.
 
 ## Priorities
 
 1. **Paused — homepage artwork teaser:** The CSS color-shimmer experiment was reverted. Revisit only after previewing the effect in the page and getting approval.
 2. **Paused — homepage title:** The simple HTML/CSS title is active. Revisit the Rive animation after resolving the watermark.
-3. **Deferred — portfolio updates:** Finish planned artwork and layout changes before adding visitor interactions.
-4. **Later — comments and likes:** Add per-painting comments and likes using a managed backend such as Firebase Spark, so visitors do not need GitHub accounts. Revisit this after the portfolio structure is settled.
+3. **Next — portfolio redesign:** After reviewing backend options, use the NFT card experiment as the visual starting point for the whole portfolio. Keep the image-first focus, selective lightbox behavior, and current “Own this piece” action until its destination is decided.
+4. **Later — comments and likes:** Compare reliable free backend options, then add shared per-painting comments and likes without requiring visitors to have GitHub accounts. Decide how anonymous participation, moderation, and email notifications should work before implementation.
 
 ## Project guidelines
 
