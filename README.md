@@ -1,4 +1,4 @@
-# Martin Hanispak — Art Portfolio
+# Martin's Way — Art Portfolio
 
 ## Vision
 
